@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WA Copilot</string>
+    <string name="accessibility_service_description">WA Copilot reads WhatsApp chat messages to provide template quick replies and AI-powered suggestions. It does not store any chat data.</string>
+
+    <!-- Main Activity -->
+    <string name="service_status_active">Copilot is active</string>
+    <string name="service_status_inactive">Copilot is inactive</string>
+    <string name="enable_accessibility">Enable Accessibility Service</string>
+    <string name="enable_overlay">Enable Overlay Permission</string>
+    <string name="open_settings">Settings</string>
+
+    <!-- Overlay -->
+    <string name="injected_success">Injected — review and send</string>
+    <string name="injected_failure">Failed — copy manually</string>
+    <string name="tab_templates">Templates</string>
+    <string name="tab_ai">AI</string>
+    <string name="language_en">EN</string>
+    <string name="language_ur">UR</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="agent_name">Agent Name</string>
+    <string name="company_name">Company Name</string>
+    <string name="api_token">API Token</string>
+    <string name="agent_id">Agent ID</string>
+    <string name="permissions">Permissions</string>
+    <string name="save">Save</string>
+
+    <!-- Template Categories -->
+    <string name="category_first_remind">First Reminder</string>
+    <string name="category_follow_up">Follow-up</string>
+    <string name="category_overdue_warn">Overdue Warning</string>
+    <string name="category_pay_confirm">Payment Confirmed</string>
+    <string name="category_pay_partial">Partial Payment</string>
+    <string name="category_escalate">Escalation</string>
+    <string name="category_ptp">Promise to Pay</string>
+    <string name="category_dispute">Dispute Response</string>
+    <string name="category_general">General</string>
+</resources>

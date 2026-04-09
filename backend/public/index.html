@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WA Copilot Admin</title>
+<style>
+  :root {
+    --green: #1B5E20;
+    --green-light: #E8F5E9;
+    --green-mid: #4CAF50;
+    --red: #D32F2F;
+    --orange: #FF9800;
+    --bg: #F5F5F5;
+    --border: #DDD;
+    --text: #222;
+    --muted: #666;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    background: var(--green);
+    color: white;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  header .user { font-size: 13px; opacity: 0.9; }
+  header button {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.5);
+    padding: 4px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .tab {
+    padding: 10px 18px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+  }
+  .tab.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+    font-weight: 600;
+  }
+  .card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  h2 { margin: 0; font-size: 16px; color: var(--green); }
+  .field { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  input:disabled { background: #FAFAFA; color: var(--muted); }
+  textarea {
+    min-height: 220px;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    resize: vertical;
+  }
+  button.primary {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  button.primary:hover { background: #2E7D32; }
+  button.primary:disabled { background: #AAA; cursor: not-allowed; }
+  button.secondary {
+    background: white;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button.danger {
+    background: white;
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .status {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .status.ok { background: var(--green-light); color: var(--green); }
+  .status.err { background: #FFEBEE; color: var(--red); }
+  .row { display: flex; gap: 12px; }
+  .row > .field { flex: 1; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  th { background: var(--green-light); color: var(--green); font-weight: 600; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover { background: #FAFAFA; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+  .badge.active { background: var(--green-light); color: var(--green); }
+  .badge.inactive { background: #EEE; color: #999; }
+  .badge.admin { background: #FFF3E0; color: var(--orange); }
+  .hide { display: none !important; }
+
+  /* Login screen */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-box {
+    background: white;
+    padding: 32px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 360px;
+  }
+  .login-box h1 { color: var(--green); margin: 0 0 6px 0; font-size: 22px; }
+  .login-box p { color: var(--muted); margin: 0 0 20px 0; font-size: 13px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h2 { margin-top: 0; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  .modal-actions .spacer { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="login" class="login-wrap">
+  <div class="login-box">
+    <h1>WA Copilot</h1>
+    <p>Admin console</p>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="login-user" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-pass" autocomplete="current-password">
+    </div>
+    <button class="primary" id="login-btn" style="width:100%">Log in</button>
+    <div id="login-status" class="status hide"></div>
+  </div>
+</div>
+
+<!-- Main app -->
+<div id="app" class="hide">
+  <header>
+    <h1>WA Copilot Admin</h1>
+    <div>
+      <span class="user" id="current-user"></span>
+      <button id="logout-btn" style="margin-left:12px">Log out</button>
+    </div>
+  </header>
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="agents">AI Agents</button>
+      <button class="tab" data-tab="users">Users</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- Settings tab -->
+    <section id="tab-settings" class="hide">
+      <div class="card">
+        <h2>Gemini API</h2>
+        <div class="field" style="margin-top:12px">
+          <label>API key <span id="key-status" style="color:var(--muted)"></span></label>
+          <input type="password" id="gemini-key" placeholder="Paste your Gemini API key">
+        </div>
+        <div class="field">
+          <label>Default model (used when an AI agent has no model set)</label>
+          <select id="default-model">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (fast, cheap)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (smart, slower)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (cheapest)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px">
+          <button class="primary" id="save-settings-btn">Save</button>
+          <button class="secondary" id="test-gemini-btn">Test connection</button>
+        </div>
+        <div id="settings-status" class="status hide"></div>
+      </div>
+    </section>
+
+    <!-- AI Agents tab -->
+    <section id="tab-agents">
+      <div class="card">
+        <div class="card-header">
+          <h2>AI Agents (prompts)</h2>
+          <button class="primary" id="new-agent-btn">+ New Agent</button>
+        </div>
+        <p style="color:var(--muted); font-size:12px; margin:0 0 12px 0">
+          Each agent is a reusable prompt/model combination. Link users to agents in the Users tab.
+        </p>
+        <table id="agents-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Model</th>
+              <th>Temp</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Users tab -->
+    <section id="tab-users" class="hide">
+      <div class="card">
+        <h2>Users</h2>
+        <p style="color:var(--muted); font-size:12px; margin:4px 0 12px 0">Click a row to edit.</p>
+        <table id="users-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Display name</th>
+              <th>Role</th>
+              <th>Linked AI agent</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Add user</h2>
+        <div class="row" style="margin-top:12px">
+          <div class="field">
+            <label>Username</label>
+            <input type="text" id="new-username">
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="new-password">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Display name</label>
+            <input type="text" id="new-display">
+          </div>
+          <div class="field">
+            <label>Role</label>
+            <select id="new-role">
+              <option value="agent">employee</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Linked AI agent</label>
+            <select id="new-agent-id"></select>
+          </div>
+        </div>
+        <button class="primary" id="add-user-btn">Add user</button>
+        <div id="user-status" class="status hide"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Agent edit modal -->
+<div id="agent-modal" class="modal-backdrop hide">
+  <div class="modal">
+    <h2 id="agent-modal-title">New AI Agent</h2>
+    <div class="row">
+      <div class="field">
+        <label>Name (e.g. 客服, 催收, 客服经理)</label>
+        <input type="text" id="agent-name">
+      </div>
+      <div class="field">
+        <label>Model</label>
+        <select id="agent-model">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Description (optional)</label>
+      <input type="text" id="agent-description">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Temperature (0–1)</label>
+        <input type="number" id="agent-temperature" step="0.1" min="0" max="1">
+      </div>
+      <div class="field">
+        <label>Max tokens</label>
+        <input type="number" id="agent-max-tokens" min="50" max="4096">
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="agent-active">
+          <option value="1">Active</option>
+          <option value="0">Disabled</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>System prompt</label>
+      <textarea id="agent-system-prompt"></textarea>
+    </div>
+    <div id="agent-modal-status" class="status hide"></div>
+    <div class="modal-actions">
+      <button class="danger" id="agent-delete">Delete</button>
+      <div class="spacer"></div>
+      <button class="secondary" id="agent-cancel">Cancel</button>
+      <button class="primary" id="agent-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- User edit modal -->
+<div id="user-modal" class="modal-backdrop hide">
+  <div class="modal">
+    <h2 id="user-modal-title">Edit user</h2>
+    <div class="row">
+      <div class="field">
+        <label>Username (read-only)</label>
+        <input type="text" id="user-username" disabled>
+      </div>
+      <div class="field">
+        <label>Display name</label>
+        <input type="text" id="user-display-name">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Role</label>
+        <select id="user-role">
+          <option value="agent">employee</option>
+          <option value="admin">admin</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="user-active">
+          <option value="1">Active</option>
+          <option value="0">Disabled</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Reset password (blank = keep)</label>
+        <input type="password" id="user-password" placeholder="Leave blank to keep current">
+      </div>
+    </div>
+    <div class="field">
+      <label>Linked AI agent</label>
+      <select id="user-agent-id"></select>
+    </div>
+    <div id="user-modal-status" class="status hide"></div>
+    <div class="modal-actions">
+      <button class="secondary" id="user-cancel">Cancel</button>
+      <button class="primary" id="user-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api/v1';
+let token = localStorage.getItem('admin_token') || '';
+let currentUser = null;
+let editingUser = null;
+let editingAgent = null; // null = creating new
+let agentsCache = [];
+
+// --- Utilities ---
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + path, { ...opts, headers });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!res.ok) {
+    const err = new Error((data && data.message) || ('HTTP ' + res.status));
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+function showStatus(el, message, ok) {
+  el.textContent = message;
+  el.className = 'status ' + (ok ? 'ok' : 'err');
+  el.classList.remove('hide');
+}
+
+function hideStatus(el) {
+  el.classList.add('hide');
+}
+
+function show(id) { document.getElementById(id).classList.remove('hide'); }
+function hide(id) { document.getElementById(id).classList.add('hide'); }
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+// --- Login ---
+document.getElementById('login-btn').onclick = async () => {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  const status = document.getElementById('login-status');
+  if (!username || !password) {
+    showStatus(status, 'Enter username and password', false);
+    return;
+  }
+  try {
+    const result = await api('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    if (result.user.role !== 'admin') {
+      showStatus(status, 'Admin role required', false);
+      return;
+    }
+    token = result.token;
+    currentUser = result.user;
+    localStorage.setItem('admin_token', token);
+    localStorage.setItem('admin_user', JSON.stringify(currentUser));
+    enterApp();
+  } catch (e) {
+    showStatus(status, e.message, false);
+  }
+};
+
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('login-btn').click();
+});
+
+document.getElementById('logout-btn').onclick = () => {
+  token = '';
+  currentUser = null;
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_user');
+  hide('app');
+  show('login');
+};
+
+async function enterApp() {
+  hide('login');
+  show('app');
+  document.getElementById('current-user').textContent =
+    currentUser.display_name + ' (' + currentUser.username + ')';
+  loadAgents();
+}
+
+// --- Tabs ---
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    ['settings', 'agents', 'users'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hide', t !== tab);
+    });
+    if (tab === 'settings') loadSettings();
+    if (tab === 'agents') loadAgents();
+    if (tab === 'users') loadUsers();
+  };
+});
+
+// --- Settings tab ---
+async function loadSettings() {
+  const status = document.getElementById('settings-status');
+  hideStatus(status);
+  try {
+    const s = await api('/admin/settings');
+    const keyStatus = document.getElementById('key-status');
+    if (s.gemini_api_key && s.gemini_api_key.is_set) {
+      keyStatus.textContent = '(stored: ' + s.gemini_api_key.preview + ')';
+    } else {
+      keyStatus.textContent = '(not set)';
+    }
+    document.getElementById('gemini-key').value = '';
+    document.getElementById('default-model').value =
+      (s.default_model && s.default_model.value) || 'gemini-2.5-flash';
+  } catch (e) {
+    showStatus(status, 'Failed to load settings: ' + e.message, false);
+  }
+}
+
+document.getElementById('save-settings-btn').onclick = async () => {
+  const status = document.getElementById('settings-status');
+  const key = document.getElementById('gemini-key').value.trim();
+  const model = document.getElementById('default-model').value;
+  try {
+    await api('/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify({ gemini_api_key: key, default_model: model }),
+    });
+    showStatus(status, 'Saved', true);
+    loadSettings();
+  } catch (e) {
+    showStatus(status, 'Save failed: ' + e.message, false);
+  }
+};
+
+document.getElementById('test-gemini-btn').onclick = async () => {
+  const status = document.getElementById('settings-status');
+  const model = document.getElementById('default-model').value;
+  showStatus(status, 'Testing...', true);
+  try {
+    const r = await api('/admin/settings/test-gemini', {
+      method: 'POST',
+      body: JSON.stringify({ model }),
+    });
+    showStatus(status, 'OK — ' + model + ' responded in ' + r.latency_ms + 'ms', true);
+  } catch (e) {
+    showStatus(status, 'Test failed: ' + e.message, false);
+  }
+};
+
+// --- Agents tab ---
+async function loadAgents() {
+  try {
+    const agents = await api('/admin/agents');
+    agentsCache = agents;
+    const tbody = document.querySelector('#agents-table tbody');
+    tbody.innerHTML = '';
+    agents.forEach(a => {
+      const tr = document.createElement('tr');
+      tr.className = 'clickable';
+      tr.innerHTML = `
+        <td>
+          <strong>${escapeHtml(a.name)}</strong>
+          ${a.description ? '<br><small style="color:var(--muted)">' + escapeHtml(a.description) + '</small>' : ''}
+        </td>
+        <td><code>${escapeHtml(a.model)}</code></td>
+        <td>${a.temperature}</td>
+        <td><span class="badge ${a.is_active ? 'active' : 'inactive'}">${a.is_active ? 'active' : 'disabled'}</span></td>
+      `;
+      tr.onclick = () => openAgentModal(a);
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    alert('Failed to load agents: ' + e.message);
+  }
+}
+
+document.getElementById('new-agent-btn').onclick = () => openAgentModal(null);
+
+function openAgentModal(agent) {
+  editingAgent = agent; // null when creating
+  document.getElementById('agent-modal-title').textContent = agent ? 'Edit: ' + agent.name : 'New AI Agent';
+  document.getElementById('agent-name').value = agent?.name || '';
+  document.getElementById('agent-description').value = agent?.description || '';
+  document.getElementById('agent-model').value = agent?.model || 'gemini-2.5-flash';
+  document.getElementById('agent-temperature').value = agent?.temperature ?? 0.3;
+  document.getElementById('agent-max-tokens').value = agent?.max_tokens ?? 600;
+  document.getElementById('agent-active').value = agent && agent.is_active === false ? '0' : '1';
+  document.getElementById('agent-system-prompt').value = agent?.system_prompt || '';
+  document.getElementById('agent-delete').style.display =
+    (agent && agent.id !== 'agent_default') ? 'inline-block' : 'none';
+  hideStatus(document.getElementById('agent-modal-status'));
+  show('agent-modal');
+}
+
+document.getElementById('agent-cancel').onclick = () => {
+  hide('agent-modal');
+  editingAgent = null;
+};
+
+// Click backdrop (outside .modal) to close
+document.getElementById('agent-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'agent-modal') {
+    hide('agent-modal');
+    editingAgent = null;
+  }
+});
+
+document.getElementById('agent-save').onclick = async () => {
+  const status = document.getElementById('agent-modal-status');
+  const payload = {
+    name: document.getElementById('agent-name').value.trim(),
+    description: document.getElementById('agent-description').value.trim(),
+    model: document.getElementById('agent-model').value,
+    temperature: parseFloat(document.getElementById('agent-temperature').value),
+    max_tokens: parseInt(document.getElementById('agent-max-tokens').value, 10),
+    is_active: document.getElementById('agent-active').value === '1',
+    system_prompt: document.getElementById('agent-system-prompt').value,
+  };
+  if (!payload.name || !payload.system_prompt) {
+    showStatus(status, 'Name and system prompt are required', false);
+    return;
+  }
+  try {
+    if (editingAgent) {
+      await api('/admin/agents/' + encodeURIComponent(editingAgent.id), {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+    } else {
+      await api('/admin/agents', { method: 'POST', body: JSON.stringify(payload) });
+    }
+    hide('agent-modal');
+    editingAgent = null;
+    loadAgents();
+  } catch (e) {
+    showStatus(status, 'Save failed: ' + e.message, false);
+  }
+};
+
+document.getElementById('agent-delete').onclick = async () => {
+  if (!editingAgent) return;
+  if (!confirm('Delete agent "' + editingAgent.name + '"? Linked users will be unlinked.')) return;
+  const status = document.getElementById('agent-modal-status');
+  try {
+    await api('/admin/agents/' + encodeURIComponent(editingAgent.id), { method: 'DELETE' });
+    hide('agent-modal');
+    editingAgent = null;
+    loadAgents();
+  } catch (e) {
+    showStatus(status, 'Delete failed: ' + e.message, false);
+  }
+};
+
+// --- Users tab ---
+async function loadUsers() {
+  try {
+    // Ensure agents are loaded for the dropdowns
+    if (agentsCache.length === 0) {
+      agentsCache = await api('/admin/agents');
+    }
+    populateAgentSelect(document.getElementById('new-agent-id'), '');
+
+    const users = await api('/admin/users');
+    const tbody = document.querySelector('#users-table tbody');
+    tbody.innerHTML = '';
+    users.forEach(u => {
+      const tr = document.createElement('tr');
+      tr.className = 'clickable';
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(u.username)}</strong></td>
+        <td>${escapeHtml(u.display_name)}</td>
+        <td><span class="badge ${u.role === 'admin' ? 'admin' : 'active'}">${u.role === 'admin' ? 'admin' : 'employee'}</span></td>
+        <td>${u.agent_name ? escapeHtml(u.agent_name) : '<span style="color:var(--muted)">—</span>'}</td>
+        <td><span class="badge ${u.is_active ? 'active' : 'inactive'}">${u.is_active ? 'active' : 'disabled'}</span></td>
+      `;
+      tr.onclick = () => openUserModal(u);
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    alert('Failed to load users: ' + e.message);
+  }
+}
+
+function populateAgentSelect(selectEl, selectedId) {
+  selectEl.innerHTML = '<option value="">— no agent —</option>' +
+    agentsCache.map(a =>
+      `<option value="${escapeHtml(a.id)}" ${a.id === selectedId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`
+    ).join('');
+  selectEl.value = selectedId || '';
+}
+
+function openUserModal(user) {
+  editingUser = user;
+  document.getElementById('user-modal-title').textContent = 'Edit: ' + user.username;
+  document.getElementById('user-username').value = user.username;
+  document.getElementById('user-display-name').value = user.display_name || '';
+  document.getElementById('user-role').value = user.role || 'agent';
+  document.getElementById('user-active').value = user.is_active ? '1' : '0';
+  document.getElementById('user-password').value = '';
+  populateAgentSelect(document.getElementById('user-agent-id'), user.agent_id || '');
+  hideStatus(document.getElementById('user-modal-status'));
+  show('user-modal');
+}
+
+document.getElementById('user-cancel').onclick = () => {
+  hide('user-modal');
+  editingUser = null;
+};
+
+document.getElementById('user-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'user-modal') {
+    hide('user-modal');
+    editingUser = null;
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    hide('agent-modal'); editingAgent = null;
+    hide('user-modal');  editingUser = null;
+  }
+});
+
+document.getElementById('user-save').onclick = async () => {
+  if (!editingUser) return;
+  const status = document.getElementById('user-modal-status');
+  const pwd = document.getElementById('user-password').value;
+  const agentId = document.getElementById('user-agent-id').value;
+  const payload = {
+    display_name: document.getElementById('user-display-name').value.trim(),
+    role: document.getElementById('user-role').value,
+    is_active: document.getElementById('user-active').value === '1',
+    agent_id: agentId || null,
+  };
+  if (pwd) payload.password = pwd;
+  try {
+    await api('/admin/users/' + encodeURIComponent(editingUser.id), {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    hide('user-modal');
+    editingUser = null;
+    loadUsers();
+  } catch (e) {
+    showStatus(status, 'Save failed: ' + e.message, false);
+  }
+};
+
+document.getElementById('add-user-btn').onclick = async () => {
+  const status = document.getElementById('user-status');
+  const agentId = document.getElementById('new-agent-id').value;
+  const payload = {
+    username: document.getElementById('new-username').value.trim(),
+    password: document.getElementById('new-password').value,
+    display_name: document.getElementById('new-display').value.trim(),
+    role: document.getElementById('new-role').value,
+    agent_id: agentId || null,
+  };
+  if (!payload.username || !payload.password || !payload.display_name) {
+    showStatus(status, 'Fill username, password, display name', false);
+    return;
+  }
+  try {
+    await api('/admin/users', { method: 'POST', body: JSON.stringify(payload) });
+    showStatus(status, 'User added', true);
+    document.getElementById('new-username').value = '';
+    document.getElementById('new-password').value = '';
+    document.getElementById('new-display').value = '';
+    loadUsers();
+  } catch (e) {
+    showStatus(status, 'Failed: ' + e.message, false);
+  }
+};
+
+// --- Boot ---
+(function init() {
+  const savedUser = localStorage.getItem('admin_user');
+  if (token && savedUser) {
+    try {
+      currentUser = JSON.parse(savedUser);
+      if (currentUser.role === 'admin') {
+        enterApp();
+        return;
+      }
+    } catch {}
+  }
+  show('login');
+})();
+</script>
+</body>
+</html>
